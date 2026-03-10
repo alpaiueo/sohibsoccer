@@ -1,0 +1,769 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>SohibSoccer — Live Football</title>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet"/>
+  <style>
+    /* ── SEMUA CSS DI-SCOPE KE #bs-app BIAR GA BENTROK SAMA TEMA BLOGGER ── */
+    #bs-app {
+      all: initial;
+      display: block !important;
+      font-family: 'Barlow', sans-serif !important;
+      background: #080A0C !important;
+      color: #F0F2F4 !important;
+      min-height: 100vh !important;
+      overflow-x: hidden !important;
+    }
+
+    #bs-app *, #bs-app *::before, #bs-app *::after {
+      box-sizing: border-box !important;
+      margin: 0 !important;
+      padding: 0 !important;
+    }
+
+    #bs-app a { text-decoration: none !important; color: inherit !important; }
+    #bs-app button { cursor: pointer !important; }
+
+    /* HEADER */
+    #bs-app .bs-header {
+      display: flex !important;
+      align-items: center !important;
+      justify-content: space-between !important;
+      padding: 16px 24px !important;
+      background: rgba(8,10,12,0.97) !important;
+      border-bottom: 1px solid rgba(255,255,255,0.07) !important;
+      position: sticky !important;
+      top: 0 !important;
+      z-index: 1000 !important;
+    }
+
+    #bs-app .bs-logo {
+      font-family: 'Bebas Neue', sans-serif !important;
+      font-size: 26px !important;
+      letter-spacing: 2px !important;
+      color: #F0F2F4 !important;
+      display: flex !important;
+      align-items: center !important;
+      gap: 8px !important;
+    }
+
+    #bs-app .bs-logo .acc { color: #E8000D !important; }
+
+    #bs-app .bs-nav { display: flex !important; gap: 24px !important; }
+    #bs-app .bs-nav a {
+      font-size: 13px !important;
+      font-weight: 600 !important;
+      color: #6B737D !important;
+      letter-spacing: 0.5px !important;
+      text-transform: uppercase !important;
+    }
+
+    #bs-app .bs-live-badge {
+      display: flex !important;
+      align-items: center !important;
+      gap: 6px !important;
+      background: rgba(232,0,13,0.12) !important;
+      border: 1px solid rgba(232,0,13,0.35) !important;
+      border-radius: 4px !important;
+      padding: 4px 10px !important;
+      font-family: 'Barlow Condensed', sans-serif !important;
+      font-size: 13px !important;
+      font-weight: 700 !important;
+      color: #E8000D !important;
+      letter-spacing: 1.5px !important;
+    }
+
+    #bs-app .bs-dot {
+      width: 7px !important; height: 7px !important;
+      background: #E8000D !important;
+      border-radius: 50% !important;
+      display: inline-block !important;
+      animation: bsBlink 1.2s ease-in-out infinite !important;
+    }
+
+    @keyframes bsBlink { 0%,100%{opacity:1} 50%{opacity:0.2} }
+
+    /* TICKER */
+    #bs-app .bs-ticker {
+      background: #E8000D !important;
+      padding: 7px 0 !important;
+      overflow: hidden !important;
+      white-space: nowrap !important;
+      display: block !important;
+    }
+
+    #bs-app .bs-ticker-track {
+      display: inline-block !important;
+      animation: bsTicker 35s linear infinite !important;
+      white-space: nowrap !important;
+    }
+
+    #bs-app .bs-ticker-item {
+      display: inline-block !important;
+      font-family: 'Barlow Condensed', sans-serif !important;
+      font-size: 13px !important;
+      font-weight: 700 !important;
+      letter-spacing: 1px !important;
+      text-transform: uppercase !important;
+      padding: 0 40px !important;
+      color: #fff !important;
+    }
+
+    @keyframes bsTicker { from{transform:translateX(0)} to{transform:translateX(-50%)} }
+
+    /* MAIN LAYOUT */
+    #bs-app .bs-main {
+      display: grid !important;
+      grid-template-columns: 1fr 300px !important;
+      gap: 20px !important;
+      max-width: 1400px !important;
+      margin: 0 auto !important;
+      padding: 24px 16px !important;
+    }
+
+    #bs-app .bs-player-section {
+      display: flex !important;
+      flex-direction: column !important;
+      gap: 14px !important;
+    }
+
+    /* MATCH HEADER */
+    #bs-app .bs-match-header {
+      display: flex !important;
+      align-items: center !important;
+      justify-content: space-between !important;
+      flex-wrap: wrap !important;
+      gap: 12px !important;
+    }
+
+    #bs-app .bs-match-meta {
+      display: flex !important;
+      align-items: center !important;
+      gap: 10px !important;
+      margin-bottom: 8px !important;
+    }
+
+    #bs-app .bs-pill {
+      background: #161A1F !important;
+      border: 1px solid rgba(255,255,255,0.07) !important;
+      border-radius: 4px !important;
+      padding: 4px 10px !important;
+      font-family: 'Barlow Condensed', sans-serif !important;
+      font-size: 12px !important;
+      font-weight: 700 !important;
+      color: #6B737D !important;
+      letter-spacing: 1px !important;
+      text-transform: uppercase !important;
+      display: inline-block !important;
+    }
+
+    #bs-app .bs-pill-green {
+      color: #00E676 !important;
+      border-color: rgba(0,230,118,0.3) !important;
+      background: rgba(0,230,118,0.06) !important;
+    }
+
+    #bs-app .bs-match-title {
+      font-family: 'Bebas Neue', sans-serif !important;
+      font-size: 30px !important;
+      letter-spacing: 1.5px !important;
+      line-height: 1 !important;
+      color: #F0F2F4 !important;
+      display: flex !important;
+      align-items: center !important;
+    }
+
+    #bs-app .bs-vs { color: #E8000D !important; margin: 0 10px !important; }
+
+    /* SCOREBOARD */
+    #bs-app .bs-scoreboard {
+      display: flex !important;
+      align-items: center !important;
+      background: #161A1F !important;
+      border: 1px solid rgba(255,255,255,0.07) !important;
+      border-radius: 8px !important;
+      overflow: hidden !important;
+    }
+
+    #bs-app .bs-score-team {
+      padding: 10px 16px !important;
+      font-family: 'Barlow Condensed', sans-serif !important;
+      font-weight: 700 !important;
+      font-size: 13px !important;
+      letter-spacing: 0.5px !important;
+      text-transform: uppercase !important;
+      color: #6B737D !important;
+    }
+
+    #bs-app .bs-score-divider {
+      padding: 10px 18px !important;
+      background: rgba(0,0,0,0.35) !important;
+      border-left: 1px solid rgba(255,255,255,0.07) !important;
+      border-right: 1px solid rgba(255,255,255,0.07) !important;
+      text-align: center !important;
+    }
+
+    #bs-app .bs-score-num {
+      font-family: 'Bebas Neue', sans-serif !important;
+      font-size: 34px !important;
+      letter-spacing: 4px !important;
+      line-height: 1 !important;
+      color: #F0F2F4 !important;
+      display: block !important;
+    }
+
+    #bs-app .bs-score-min {
+      font-family: 'Barlow Condensed', sans-serif !important;
+      font-size: 11px !important;
+      font-weight: 700 !important;
+      color: #00E676 !important;
+      letter-spacing: 1px !important;
+      display: block !important;
+      margin-top: 2px !important;
+    }
+
+    /* EDIT PANEL */
+    #bs-app .bs-edit-panel {
+      background: #0E1114 !important;
+      border: 1px solid rgba(255,255,255,0.07) !important;
+      border-radius: 10px !important;
+      padding: 16px 18px !important;
+    }
+
+    #bs-app .bs-edit-grid {
+      display: grid !important;
+      grid-template-columns: 1fr 1fr !important;
+      gap: 10px !important;
+      margin-top: 12px !important;
+    }
+
+    #bs-app .bs-edit-label {
+      font-size: 11px !important;
+      color: #6B737D !important;
+      font-family: 'Barlow Condensed', sans-serif !important;
+      letter-spacing: 1px !important;
+      text-transform: uppercase !important;
+      display: block !important;
+      margin-bottom: 4px !important;
+    }
+
+    #bs-app .bs-edit-input {
+      width: 100% !important;
+      background: #161A1F !important;
+      border: 1px solid rgba(255,255,255,0.1) !important;
+      border-radius: 6px !important;
+      padding: 8px 10px !important;
+      color: #F0F2F4 !important;
+      font-size: 13px !important;
+      outline: none !important;
+      display: block !important;
+      font-family: 'Barlow', sans-serif !important;
+    }
+
+    #bs-app .bs-apply-btn {
+      margin-top: 14px !important;
+      width: 100% !important;
+      background: #E8000D !important;
+      border: none !important;
+      border-radius: 6px !important;
+      padding: 10px !important;
+      color: #fff !important;
+      font-family: 'Barlow Condensed', sans-serif !important;
+      font-size: 14px !important;
+      font-weight: 700 !important;
+      letter-spacing: 1px !important;
+      display: block !important;
+    }
+
+    /* PLAYER BOX */
+    #bs-app .bs-player-box {
+      position: relative !important;
+      background: #000 !important;
+      border-radius: 10px !important;
+      overflow: hidden !important;
+      border: 1px solid rgba(255,255,255,0.07) !important;
+      aspect-ratio: 16/9 !important;
+      display: block !important;
+    }
+
+    #bs-app .bs-player-box iframe {
+      width: 100% !important;
+      height: 100% !important;
+      border: none !important;
+      display: block !important;
+    }
+
+    #bs-app .bs-placeholder {
+      position: absolute !important;
+      inset: 0 !important;
+      display: flex !important;
+      flex-direction: column !important;
+      align-items: center !important;
+      justify-content: center !important;
+      gap: 16px !important;
+      background: radial-gradient(ellipse at center, #111820 0%, #080A0C 70%) !important;
+    }
+
+    #bs-app .bs-placeholder svg {
+      width: 80px !important; height: 80px !important;
+      opacity: 0.15 !important;
+    }
+
+    #bs-app .bs-placeholder-label {
+      font-family: 'Barlow Condensed', sans-serif !important;
+      font-size: 14px !important;
+      font-weight: 700 !important;
+      color: #6B737D !important;
+      letter-spacing: 2px !important;
+      text-transform: uppercase !important;
+    }
+
+    /* SERVER TABS */
+    #bs-app .bs-server-label {
+      font-family: 'Barlow Condensed', sans-serif !important;
+      font-size: 12px !important;
+      font-weight: 700 !important;
+      letter-spacing: 1.5px !important;
+      color: #6B737D !important;
+      text-transform: uppercase !important;
+      margin-bottom: 8px !important;
+      display: block !important;
+    }
+
+    #bs-app .bs-tabs {
+      display: flex !important;
+      gap: 8px !important;
+      flex-wrap: wrap !important;
+    }
+
+    #bs-app .bs-tab {
+      padding: 7px 14px !important;
+      border-radius: 6px !important;
+      border: 1px solid rgba(255,255,255,0.07) !important;
+      background: #0E1114 !important;
+      font-family: 'Barlow Condensed', sans-serif !important;
+      font-size: 13px !important;
+      font-weight: 700 !important;
+      color: #6B737D !important;
+      display: inline-block !important;
+    }
+
+    #bs-app .bs-tab.active {
+      background: #E8000D !important;
+      border-color: #E8000D !important;
+      color: #fff !important;
+    }
+
+    /* SIDEBAR */
+    #bs-app .bs-sidebar {
+      display: flex !important;
+      flex-direction: column !important;
+      gap: 20px !important;
+    }
+
+    #bs-app .bs-card {
+      background: #0E1114 !important;
+      border: 1px solid rgba(255,255,255,0.07) !important;
+      border-radius: 10px !important;
+      overflow: hidden !important;
+      display: block !important;
+    }
+
+    #bs-app .bs-card-head {
+      padding: 13px 16px !important;
+      border-bottom: 1px solid rgba(255,255,255,0.07) !important;
+      font-family: 'Barlow Condensed', sans-serif !important;
+      font-size: 13px !important;
+      font-weight: 700 !important;
+      letter-spacing: 2px !important;
+      text-transform: uppercase !important;
+      color: #6B737D !important;
+      display: flex !important;
+      align-items: center !important;
+      justify-content: space-between !important;
+    }
+
+    #bs-app .bs-card-head span { color: #E8000D !important; font-size: 11px !important; }
+
+    /* CHAT */
+    #bs-app .bs-chat-box {
+      display: flex !important;
+      flex-direction: column !important;
+      height: 300px !important;
+    }
+
+    #bs-app .bs-chat-msgs {
+      flex: 1 !important;
+      padding: 12px 14px !important;
+      overflow-y: auto !important;
+      display: flex !important;
+      flex-direction: column !important;
+      gap: 10px !important;
+    }
+
+    #bs-app .bs-msg { display: flex !important; gap: 8px !important; align-items: flex-start !important; }
+
+    #bs-app .bs-avatar {
+      width: 26px !important; height: 26px !important;
+      border-radius: 50% !important;
+      display: flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      font-size: 11px !important;
+      font-weight: 700 !important;
+      flex-shrink: 0 !important;
+    }
+
+    #bs-app .bs-msg-user {
+      font-size: 11px !important;
+      font-weight: 700 !important;
+      font-family: 'Barlow Condensed', sans-serif !important;
+      letter-spacing: 0.5px !important;
+      margin-bottom: 2px !important;
+      display: block !important;
+    }
+
+    #bs-app .bs-msg-text {
+      font-size: 13px !important;
+      color: rgba(240,242,244,0.8) !important;
+      line-height: 1.4 !important;
+      display: block !important;
+    }
+
+    #bs-app .bs-chat-input-row {
+      display: flex !important;
+      border-top: 1px solid rgba(255,255,255,0.07) !important;
+    }
+
+    #bs-app .bs-chat-input {
+      flex: 1 !important;
+      background: transparent !important;
+      border: none !important;
+      padding: 11px 14px !important;
+      font-size: 13px !important;
+      color: #F0F2F4 !important;
+      outline: none !important;
+      font-family: 'Barlow', sans-serif !important;
+    }
+
+    #bs-app .bs-chat-input::placeholder { color: #6B737D !important; }
+
+    #bs-app .bs-chat-send {
+      padding: 0 16px !important;
+      background: #E8000D !important;
+      border: none !important;
+      color: #fff !important;
+      font-family: 'Barlow Condensed', sans-serif !important;
+      font-weight: 700 !important;
+      font-size: 13px !important;
+      letter-spacing: 1px !important;
+    }
+
+    /* FOOTER */
+    #bs-app .bs-footer {
+      text-align: center !important;
+      padding: 24px !important;
+      border-top: 1px solid rgba(255,255,255,0.07) !important;
+      color: #6B737D !important;
+      font-size: 12px !important;
+      margin-top: 16px !important;
+      letter-spacing: 0.5px !important;
+      display: block !important;
+    }
+
+    #bs-app .bs-footer strong { color: #F0F2F4 !important; }
+
+    #bs-app .bs-admin-input {
+      background: transparent !important;
+      border: none !important;
+      border-bottom: 1px solid rgba(255,255,255,0.04) !important;
+      color: rgba(255,255,255,0.05) !important;
+      font-size: 10px !important;
+      width: 20px !important;
+      outline: none !important;
+      text-align: center !important;
+      caret-color: transparent !important;
+      margin-top: 8px !important;
+      display: inline-block !important;
+    }
+
+    /* RESPONSIVE */
+    @media (max-width: 800px) {
+      #bs-app .bs-main { grid-template-columns: 1fr !important; }
+      #bs-app .bs-nav { display: none !important; }
+      #bs-app .bs-match-title { font-size: 22px !important; }
+      #bs-app .bs-header { padding: 12px 16px !important; }
+    }
+  </style>
+</head>
+<body>
+<div id="bs-app">
+
+  <!-- HEADER -->
+  <div class="bs-header">
+    <div class="bs-logo">⚽ Sohib<span class="acc">Soccer</span></div>
+    <nav class="bs-nav">
+      <a href="#">Live</a>
+      <a href="#">Jadwal</a>
+      <a href="#">Liga</a>
+    </nav>
+    <div class="bs-live-badge"><span class="bs-dot"></span>&nbsp;LIVE NOW</div>
+  </div>
+
+  <!-- TICKER -->
+  <a href="https://t.me/sohibsoccerlink" target="_blank" style="text-decoration:none; display:block;">
+    <div class="bs-ticker">
+      <div class="bs-ticker-track">
+        <span class="bs-ticker-item">📢 JOIN TELEGRAM KAMI — LINK STREAM TERBARU SETIAP HARI</span>
+        <span class="bs-ticker-item">🔗 t.me/sohibsoccerlink</span>
+        <span class="bs-ticker-item">⚽ GABUNG SEKARANG — JANGAN SAMPAI KETINGGALAN MATCH FAVORIT LO</span>
+        <span class="bs-ticker-item">📲 JOIN TELEGRAM → t.me/sohibsoccerlink</span>
+        <span class="bs-ticker-item">📢 JOIN TELEGRAM KAMI — LINK STREAM TERBARU SETIAP HARI</span>
+        <span class="bs-ticker-item">🔗 t.me/sohibsoccerlink</span>
+        <span class="bs-ticker-item">⚽ GABUNG SEKARANG — JANGAN SAMPAI KETINGGALAN MATCH FAVORIT LO</span>
+        <span class="bs-ticker-item">📲 JOIN TELEGRAM → t.me/sohibsoccerlink</span>
+      </div>
+    </div>
+  </a>
+
+  <!-- MAIN -->
+  <div class="bs-main">
+
+    <!-- PLAYER SECTION -->
+    <div class="bs-player-section">
+
+      <!-- Match Header -->
+      <div class="bs-match-header">
+        <div>
+          <div class="bs-match-meta">
+            <span class="bs-pill" id="dispLeague">Premier League</span>
+            <span class="bs-pill bs-pill-green" id="dispMatchday">● Matchday 29</span>
+          </div>
+          <div class="bs-match-title">
+            <span id="dispHome">Man City</span>
+            <span class="bs-vs">VS</span>
+            <span id="dispAway">Arsenal</span>
+          </div>
+        </div>
+        <div class="bs-scoreboard">
+          <div class="bs-score-team" id="dispHomeShort">MCI</div>
+          <div class="bs-score-divider">
+            <span class="bs-score-num" id="dispScore">2 &#8211; 1</span>
+            <span class="bs-score-min" id="dispMinute">&#9679; 67'</span>
+          </div>
+          <div class="bs-score-team" id="dispAwayShort">ARS</div>
+        </div>
+      </div>
+
+      <!-- EDIT PANEL (hidden by default) -->
+      <div class="bs-edit-panel" id="editPanel" style="display:none;">
+        <div style="font-family:'Barlow Condensed',sans-serif; font-size:12px; font-weight:700; letter-spacing:2px; color:#6B737D; text-transform:uppercase;">&#9998; Edit Info Pertandingan</div>
+        <div class="bs-edit-grid">
+          <div>
+            <span class="bs-edit-label">Tim Home</span>
+            <input class="bs-edit-input" id="inHome" placeholder="Man City"/>
+          </div>
+          <div>
+            <span class="bs-edit-label">Tim Away</span>
+            <input class="bs-edit-input" id="inAway" placeholder="Arsenal"/>
+          </div>
+          <div>
+            <span class="bs-edit-label">Skor Home</span>
+            <input class="bs-edit-input" id="inScoreHome" type="number" min="0" placeholder="2"/>
+          </div>
+          <div>
+            <span class="bs-edit-label">Skor Away</span>
+            <input class="bs-edit-input" id="inScoreAway" type="number" min="0" placeholder="1"/>
+          </div>
+          <div>
+            <span class="bs-edit-label">Menit / Status</span>
+            <input class="bs-edit-input" id="inMinute" placeholder="67' / HT / FT"/>
+          </div>
+          <div>
+            <span class="bs-edit-label">Liga</span>
+            <input class="bs-edit-input" id="inLeague" placeholder="Premier League"/>
+          </div>
+        </div>
+        <button class="bs-apply-btn" onclick="bsApplyEdit()">TERAPKAN</button>
+      </div>
+
+      <!-- VIDEO PLAYER -->
+      <div class="bs-player-box">
+        <!--
+          ══════════════════════════════════════════
+          GANTI DENGAN IFRAME STREAM LO:
+
+          <iframe
+            src="URL_STREAM_DISINI"
+            allowfullscreen
+            allow="autoplay; encrypted-media"
+          ></iframe>
+
+          Hapus div.bs-placeholder setelah ditambah.
+          ══════════════════════════════════════════
+        -->
+        <div class="bs-placeholder">
+          <svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect x="5" y="15" width="90" height="70" rx="3" stroke="white" stroke-width="3"/>
+            <line x1="50" y1="15" x2="50" y2="85" stroke="white" stroke-width="2"/>
+            <circle cx="50" cy="50" r="12" stroke="white" stroke-width="2"/>
+            <rect x="5" y="35" width="18" height="30" stroke="white" stroke-width="2"/>
+            <rect x="77" y="35" width="18" height="30" stroke="white" stroke-width="2"/>
+          </svg>
+          <div class="bs-placeholder-label">Paste iframe stream di sini</div>
+        </div>
+      </div>
+
+      <!-- SERVER TABS -->
+      <div>
+        <span class="bs-server-label">Pilih Server</span>
+        <div class="bs-tabs">
+          <button class="bs-tab active">Server 1 (HD)</button>
+          <button class="bs-tab">Server 2</button>
+          <button class="bs-tab">Server 3</button>
+          <button class="bs-tab">720p Mirror</button>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- SIDEBAR -->
+    <div class="bs-sidebar">
+      <div class="bs-card">
+        <div class="bs-card-head">Live Chat <span>&#9679; 1.2K online</span></div>
+        <div class="bs-chat-box">
+          <div class="bs-chat-msgs" id="chatMessages">
+
+            <div class="bs-msg">
+              <div class="bs-avatar" style="background:#1a3a6e; color:#6BA3FF;">GN</div>
+              <div>
+                <span class="bs-msg-user" style="color:#6BA3FF;">GarethNugraha</span>
+                <span class="bs-msg-text">Haland emang gila banget anjir &#9917;&#128293;</span>
+              </div>
+            </div>
+
+            <div class="bs-msg">
+              <div class="bs-avatar" style="background:#3a1a1a; color:#FF6B6B;">AR</div>
+              <div>
+                <span class="bs-msg-user" style="color:#FF6B6B;">ArsenaLover</span>
+                <span class="bs-msg-text">Arsenal comeback bisa nih masih ada 23 menit &#128591;</span>
+              </div>
+            </div>
+
+            <div class="bs-msg">
+              <div class="bs-avatar" style="background:#1a3a1a; color:#69DB7C;">BD</div>
+              <div>
+                <span class="bs-msg-user" style="color:#69DB7C;">BolaDaily_</span>
+                <span class="bs-msg-text">stream lancar banget wkwk galag</span>
+              </div>
+            </div>
+
+            <div class="bs-msg">
+              <div class="bs-avatar" style="background:#2a1a3a; color:#CC7AE5;">TK</div>
+              <div>
+                <span class="bs-msg-user" style="color:#CC7AE5;">TimnasKita</span>
+                <span class="bs-msg-text">lanjut nonton Timnas habis ini sob! &#127470;&#127465;&#127470;&#127465;</span>
+              </div>
+            </div>
+
+          </div>
+          <div class="bs-chat-input-row">
+            <input class="bs-chat-input" id="chatInput" type="text" placeholder="Tulis komentar..." maxlength="100"/>
+            <button class="bs-chat-send" onclick="bsSendChat()">KIRIM</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- FOOTER -->
+  <div class="bs-footer">
+    Hanya untuk keperluan pribadi &amp; edukasi. <strong>SohibSoccer</strong> tidak menyimpan konten apapun.
+    <br/>
+    <input class="bs-admin-input" id="adminPassInput" type="password" placeholder="." maxlength="20" autocomplete="off"/>
+  </div>
+
+</div><!-- end #bs-app -->
+
+<script>
+(function() {
+  // ADMIN PASSWORD
+  document.getElementById('adminPassInput').addEventListener('keydown', function(e) {
+    if (e.key === 'Enter') {
+      var panel = document.getElementById('editPanel');
+      if (this.value === 'sohibsoccer3') {
+        panel.style.display = panel.style.display === 'block' ? 'none' : 'block';
+      }
+      this.value = '';
+    }
+  });
+
+  // APPLY EDIT
+  window.bsApplyEdit = function() {
+    var home = document.getElementById('inHome').value.trim();
+    var away = document.getElementById('inAway').value.trim();
+    var sh = document.getElementById('inScoreHome').value;
+    var sa = document.getElementById('inScoreAway').value;
+    var min = document.getElementById('inMinute').value.trim();
+    var league = document.getElementById('inLeague').value.trim();
+
+    if (home) {
+      document.getElementById('dispHome').textContent = home;
+      document.getElementById('dispHomeShort').textContent = home.substring(0,3).toUpperCase();
+    }
+    if (away) {
+      document.getElementById('dispAway').textContent = away;
+      document.getElementById('dispAwayShort').textContent = away.substring(0,3).toUpperCase();
+    }
+    if (sh !== '' && sa !== '') {
+      document.getElementById('dispScore').textContent = sh + ' \u2013 ' + sa;
+    }
+    if (min) {
+      document.getElementById('dispMinute').textContent = '\u25CF ' + min;
+    }
+    if (league) {
+      document.getElementById('dispLeague').textContent = league;
+    }
+  };
+
+  // SERVER TABS
+  document.querySelectorAll('#bs-app .bs-tab').forEach(function(tab) {
+    tab.addEventListener('click', function() {
+      document.querySelectorAll('#bs-app .bs-tab').forEach(function(t) { t.classList.remove('active'); });
+      this.classList.add('active');
+    });
+  });
+
+  // LIVE CHAT
+  var bsColors = [
+    ['#1a3a6e','#6BA3FF'],['#3a1a1a','#FF6B6B'],['#1a3a1a','#69DB7C'],
+    ['#2a1a3a','#CC7AE5'],['#3a2a1a','#FFB347'],['#1a2a3a','#4DD2FF']
+  ];
+
+  window.bsSendChat = function() {
+    var input = document.getElementById('chatInput');
+    var msg = input.value.trim();
+    if (!msg) return;
+    var container = document.getElementById('chatMessages');
+    var pair = bsColors[Math.floor(Math.random() * bsColors.length)];
+    var el = document.createElement('div');
+    el.className = 'bs-msg';
+    el.innerHTML =
+      '<div class="bs-avatar" style="background:' + pair[0] + '; color:' + pair[1] + ';">&#128100;</div>' +
+      '<div><span class="bs-msg-user" style="color:' + pair[1] + ';">Kamu</span>' +
+      '<span class="bs-msg-text">' + msg.replace(/</g,'&lt;') + '</span></div>';
+    container.appendChild(el);
+    container.scrollTop = container.scrollHeight;
+    input.value = '';
+  };
+
+  document.getElementById('chatInput').addEventListener('keydown', function(e) {
+    if (e.key === 'Enter') window.bsSendChat();
+  });
+})();
+</script>
+</body>
+</html>
